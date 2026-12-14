@@ -1,0 +1,13 @@
+lexik_jwt_authentication:
+    secret_key: '%env(resolve:JWT_SECRET_KEY)%'
+    public_key: '%env(resolve:JWT_PUBLIC_KEY)%'
+    pass_phrase: '%env(JWT_PASSPHRASE)%'
+
+when@test:
+    # The tests sign tokens with a shared secret, so that they need no key pair and no passphrase.
+    lexik_jwt_authentication:
+        secret_key: 'test-only-secret-key-of-at-least-32-bytes'
+        public_key: ~
+        pass_phrase: ''
+        encoder:
+            signature_algorithm: HS256

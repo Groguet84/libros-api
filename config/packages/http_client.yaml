@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../schema.json
+http_client:
+    scoped_clients:
+        open_library.client:
+            base_uri: 'https://openlibrary.org'
+            headers:
+                # Open Library asks API clients to identify themselves: https://openlibrary.org/developers/api
+                User-Agent: '%env(OPEN_LIBRARY_USER_AGENT)%'
+            timeout: 10
+
+when@test:
+    http_client:
+        mock_response_factory: App\Tests\OpenLibrary\OpenLibraryMockResponseFactory

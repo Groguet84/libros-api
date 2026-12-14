@@ -9,3 +9,8 @@
 
 controllers:
     resource: routing.controllers
+
+# The json_login authenticator of the "login" firewall handles this route.
+api_login:
+    path: /api/login
+    methods: [POST]
