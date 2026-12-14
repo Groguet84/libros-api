@@ -1,0 +1,32 @@
+{
+  "numFound": 98,
+  "docs": [
+    {
+      "author_name": [
+        "Gabriel García Márquez"
+      ],
+      "cover_i": 12627383,
+      "first_publish_year": 1967,
+      "key": "/works/OL274505W",
+      "title": "Cien años de soledad"
+    },
+    {
+      "author_name": [
+        "Juan Manuel García Ramos"
+      ],
+      "cover_i": 4104330,
+      "first_publish_year": 1989,
+      "key": "/works/OL2454505W",
+      "title": "Cien años de soledad [de] Gabriel García Márquez"
+    },
+    {
+      "author_name": [
+        "Josefina Ludmer"
+      ],
+      "cover_i": 9886522,
+      "first_publish_year": 1985,
+      "key": "/works/OL17994053W",
+      "title": "Cien años de soledad"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "numFound": 1,
+  "docs": [
+    {
+      "author_name": [
+        "J.R.R. Tolkien"
+      ],
+      "cover_i": 14627060,
+      "first_publish_year": 1954,
+      "isbn": [
+        "034591743X",
+        "9570823364",
+        "0048230456",
+        "9781461836148",
+        "0008802378"
+      ],
+      "key": "/works/OL27513W",
+      "number_of_pages_median": 492,
+      "publisher": [
+        "Quality Paperback Book Club",
+        "George Allen",
+        "Recorded Books",
+        "George Allen & Unwin Ltd",
+        "Ballantine Books, New York"
+      ],
+      "title": "The Fellowship of the Ring"
+    }
+  ]
+}

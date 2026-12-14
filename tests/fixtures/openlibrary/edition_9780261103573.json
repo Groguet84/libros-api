@@ -1,0 +1,29 @@
+{
+  "key": "/books/OL10236417M",
+  "title": "The Fellowship of the Ring",
+  "authors": [
+    {
+      "key": "/authors/OL26320A"
+    }
+  ],
+  "works": [
+    {
+      "key": "/works/OL27513W"
+    }
+  ],
+  "publishers": [
+    "HarperCollins Publishers"
+  ],
+  "publish_date": "1997",
+  "number_of_pages": 416,
+  "covers": [
+    8311423,
+    -1
+  ],
+  "isbn_10": [
+    "0261103571"
+  ],
+  "isbn_13": [
+    "9780261103573"
+  ]
+}
