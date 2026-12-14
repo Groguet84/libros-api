@@ -3,12 +3,15 @@
 namespace App\Book;
 
 use App\Entity\Book;
+use App\GoogleBooks\GoogleBooksClient;
+use App\GoogleBooks\GoogleBooksUnavailableException;
 use App\OpenLibrary\BookData;
 use App\OpenLibrary\BookNotFoundException;
 use App\OpenLibrary\OpenLibraryClient;
 use App\OpenLibrary\OpenLibraryUnavailableException;
 use App\Repository\BookRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
@@ -20,6 +23,8 @@ final class BookImporter
     public function __construct(
         private readonly BookRepository $bookRepository,
         private readonly OpenLibraryClient $openLibrary,
+        private readonly GoogleBooksClient $googleBooks,
+        private readonly LoggerInterface $logger,
         private readonly EntityManagerInterface $entityManager,
         private readonly ClockInterface $clock,
     ) {
@@ -71,7 +76,7 @@ final class BookImporter
             $data->publisher,
             $data->publishedYear,
             $data->pageCount,
-            $data->synopsis,
+            $this->findSynopsisInGoogleBooks($data) ?? $data->synopsis,
             $this->clock->now(),
         );
 
@@ -79,5 +84,29 @@ final class BookImporter
         $this->entityManager->flush();
 
         return new ImportResult($book, true);
+    }
+
+    /**
+     * Open Library describes the work, usually in English. Google Books describes the edition.
+     * Without an ISBN, the ISBN of a Spanish edition gives a synopsis in Spanish.
+     */
+    private function findSynopsisInGoogleBooks(BookData $data): ?string
+    {
+        $isbn = $data->isbn13 ?? $data->spanishEditionIsbn;
+        if (null === $isbn) {
+            return null;
+        }
+
+        try {
+            return $this->googleBooks->findDescription($isbn);
+        } catch (GoogleBooksUnavailableException $e) {
+            $this->logger->warning('The synopsis of {workKey} comes from Open Library: {message}', [
+                'workKey' => $data->workKey,
+                'message' => $e->getMessage(),
+                'exception' => $e,
+            ]);
+
+            return null;
+        }
     }
 }

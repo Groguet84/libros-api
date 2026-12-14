@@ -128,6 +128,11 @@ class Book
         return $this->synopsis;
     }
 
+    public function updateSynopsis(string $synopsis): void
+    {
+        $this->synopsis = $synopsis;
+    }
+
     public function getAverageRating(): ?float
     {
         return $this->averageRating;

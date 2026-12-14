@@ -3,6 +3,7 @@
 namespace App\Tests\Functional;
 
 use App\Entity\Book;
+use App\Tests\GoogleBooks\GoogleBooksMockResponseFactory;
 use App\Tests\OpenLibrary\OpenLibraryMockResponseFactory;
 use PHPUnit\Framework\Attributes\TestWith;
 
@@ -25,6 +26,41 @@ final class BookImportTest extends ApiTestCase
         self::assertNull($response['averageRating']);
         self::assertSame(0, $response['ratingsCount']);
 
+        $book = $this->entityManager()->find(Book::class, $response['id']);
+        self::assertStringStartsWith('En la Comarca', $book->getSynopsis(), 'The synopsis of the Spanish edition in Google Books');
+        self::assertSame(['9788445071403'], GoogleBooksMockResponseFactory::$requests);
+    }
+
+    public function testImportByIsbnTakesTheSynopsisFromGoogleBooks(): void
+    {
+        $response = $this->request('POST', '/api/books', ['isbn' => '9788445071403'], $this->createUser());
+
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame('9788445071403', $response['isbn13']);
+        self::assertSame('Minotauro', $response['publisher']);
+
+        $book = $this->entityManager()->find(Book::class, $response['id']);
+        self::assertStringStartsWith('En la Comarca', $book->getSynopsis());
+    }
+
+    public function testImportTakesTheSynopsisFromOpenLibraryWhenGoogleBooksHasNone(): void
+    {
+        $response = $this->request('POST', '/api/books', ['isbn' => '9780261103573'], $this->createUser());
+
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame(['9780261103573'], GoogleBooksMockResponseFactory::$requests);
+
+        $book = $this->entityManager()->find(Book::class, $response['id']);
+        self::assertStringStartsWith('One Ring to rule them all', $book->getSynopsis());
+    }
+
+    public function testImportWorksWhenGoogleBooksIsUnavailable(): void
+    {
+        GoogleBooksMockResponseFactory::$quotaExceeded = true;
+
+        $response = $this->request('POST', '/api/books', ['workKey' => 'OL27513W'], $this->createUser());
+
+        self::assertResponseStatusCodeSame(201);
         $book = $this->entityManager()->find(Book::class, $response['id']);
         self::assertStringStartsWith('One Ring to rule them all', $book->getSynopsis());
     }

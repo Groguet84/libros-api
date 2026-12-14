@@ -16,6 +16,7 @@ final class OpenLibraryMockResponseFactory
 
     private const FIXTURES = [
         '/isbn/9780261103573.json' => 'edition_9780261103573.json',
+        '/isbn/9788445071403.json' => 'edition_9788445071403.json',
         '/works/OL27513W.json' => 'work_OL27513W.json',
         '/search.json?q=key:/works/OL27513W' => 'search_work_OL27513W.json',
         '/search.json?isbn=9780261103573' => 'search_isbn_9780261103573.json',

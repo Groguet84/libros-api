@@ -60,6 +60,31 @@ final class OpenLibraryClientTest extends TestCase
         self::assertNull($book->coverUrl);
     }
 
+    public function testFetchBookGivesTheIsbnOfASpanishEdition(): void
+    {
+        $book = $this->client->fetchBook('OL27513W');
+
+        self::assertNull($book->isbn13);
+        self::assertSame('9788445071403', $book->spanishEditionIsbn);
+    }
+
+    public function testFindSpanishEditionIsbn(): void
+    {
+        self::assertSame('9788445071403', $this->client->findSpanishEditionIsbn('OL27513W'));
+        self::assertSame(['/search.json?q=key:/works/OL27513W'], OpenLibraryMockResponseFactory::$requests);
+    }
+
+    public function testAnEditionInAnotherLanguageIsNotASpanishEdition(): void
+    {
+        // Open Library returns the edition that matches the language best, even when no edition is in Spanish.
+        $client = new OpenLibraryClient(new MockHttpClient(
+            new MockResponse('{"docs": [{"key": "/works/OL1W", "editions": {"docs": [{"language": ["eng"], "isbn": ["9780261103573"]}]}}]}'),
+            'https://openlibrary.org',
+        ));
+
+        self::assertNull($client->findSpanishEditionIsbn('OL1W'));
+    }
+
     public function testUnknownWork(): void
     {
         $this->expectException(BookNotFoundException::class);

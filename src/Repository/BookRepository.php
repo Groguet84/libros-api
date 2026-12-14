@@ -48,6 +48,19 @@ class BookRepository extends ServiceEntityRepository
         return Page::fromQueryBuilder($queryBuilder, $query->page, $query->limit);
     }
 
+    /**
+     * @return list<Book> ordered by id
+     */
+    public function findFromId(?int $fromId): array
+    {
+        $queryBuilder = $this->createQueryBuilder('b')->orderBy('b.id', 'ASC');
+        if (null !== $fromId) {
+            $queryBuilder->where('b.id >= :fromId')->setParameter('fromId', $fromId);
+        }
+
+        return $queryBuilder->getQuery()->getResult();
+    }
+
     public function findOneByWorkKeyOrIsbn(?string $workKey, ?string $isbn13): ?Book
     {
         if (null === $workKey && null === $isbn13) {

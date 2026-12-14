@@ -24,4 +24,4 @@ services:
 
 when@test:
     services:
-        App\Tests\OpenLibrary\OpenLibraryMockResponseFactory: ~
+        App\Tests\MockResponseFactory: ~

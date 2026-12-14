@@ -7,7 +7,11 @@ http_client:
                 # Open Library asks API clients to identify themselves: https://openlibrary.org/developers/api
                 User-Agent: '%env(OPEN_LIBRARY_USER_AGENT)%'
             timeout: 10
+        google_books.client:
+            base_uri: 'https://www.googleapis.com'
+            # The synopsis from Google Books is optional: an import does not wait long for it.
+            timeout: 5
 
 when@test:
     http_client:
-        mock_response_factory: App\Tests\OpenLibrary\OpenLibraryMockResponseFactory
+        mock_response_factory: App\Tests\MockResponseFactory

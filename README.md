@@ -37,9 +37,16 @@ This repository contains the API only. A Flutter app will use it.
    JWT_PASSPHRASE=a-long-random-value
    # Open Library asks API clients to add a contact to the User-Agent.
    OPEN_LIBRARY_USER_AGENT="libros-api/1.0 (you@example.com)"
+   GOOGLE_BOOKS_API_KEY=your-key
    ```
 
    Set `serverVersion` to the version of your server (`SELECT VERSION();`).
+
+   The Google Books key gives the synopsis in Spanish (see [Synopsis](#synopsis)). Without it, the
+   synopsis comes from Open Library, usually in English. To create a key: in the
+   [Google Cloud console](https://console.cloud.google.com/), enable the Books API, then create an API
+   key in *APIs & Services > Credentials*. The console shows the daily quota of the key.
+
 
 3. Generate the key pair that signs the tokens. The command uses `JWT_PASSPHRASE` and writes the
    keys to `config/jwt/`, which git ignores:
@@ -79,8 +86,9 @@ php bin/console doctrine:migrations:migrate --env=test --no-interaction
 php bin/phpunit
 ```
 
-The tests make no request to Open Library. `tests/OpenLibrary/OpenLibraryMockResponseFactory.php`
-answers with responses that were recorded in `tests/fixtures/openlibrary/`. In the `test`
+The tests make no request to Open Library or Google Books. `tests/MockResponseFactory.php` answers
+with the responses in `tests/fixtures/`. The Open Library responses were recorded from the real API.
+The Google Books responses were written by hand, following the documentation of the API. In the `test`
 environment, the tokens are signed with a shared secret (HS256), so the tests need no key pair.
 
 ## API
@@ -142,6 +150,29 @@ compares the Open Library *work*, which groups all the editions, and the ISBN.
 An import by ISBN takes the publisher, the page count and the cover of that edition. An import by
 work key takes the data of the work: the first publisher that Open Library lists, the median page
 count, and no ISBN. In both cases the year is the year of the first publication.
+
+#### Synopsis
+
+Open Library describes the work, usually in English. Google Books describes each edition, so a
+Spanish edition has a synopsis in Spanish. The import takes the synopsis from Google Books first:
+
+1. It searches Google Books by the ISBN of the book. A book imported by work key has no ISBN: the
+   import uses the ISBN of a Spanish edition of the work, if Open Library knows one. This ISBN is not
+   saved, because it can be another edition than the one the user chose.
+2. When Google Books has no description, or when it cannot be reached, the synopsis comes from Open
+   Library. Google Books never makes an import fail.
+
+To update the synopsis of the books that are already saved, for example after you add the Google
+Books key:
+
+```bash
+php bin/console app:books:refresh-synopsis --dry-run   # show what would change
+php bin/console app:books:refresh-synopsis -v          # update, with one line per book
+```
+
+The command keeps the current synopsis when Google Books has none. When Google Books stops answering,
+for example because the daily quota is exceeded, the command stops and gives the id to continue from
+with `--from-id`. `--book=ID` updates one book.
 
 ### Listing books
 

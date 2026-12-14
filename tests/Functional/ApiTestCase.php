@@ -6,6 +6,7 @@ use App\Entity\Book;
 use App\Entity\Review;
 use App\Entity\User;
 use App\Review\ReviewManager;
+use App\Tests\GoogleBooks\GoogleBooksMockResponseFactory;
 use App\Tests\OpenLibrary\OpenLibraryMockResponseFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
@@ -29,6 +30,7 @@ abstract class ApiTestCase extends WebTestCase
     {
         $this->client = static::createClient();
         OpenLibraryMockResponseFactory::reset();
+        GoogleBooksMockResponseFactory::reset();
     }
 
     /**

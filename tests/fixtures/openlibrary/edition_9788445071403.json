@@ -1,0 +1,29 @@
+{
+  "key": "/books/OL9131874M",
+  "title": "La comunidad del anillo",
+  "authors": [
+    {
+      "key": "/authors/OL26320A"
+    }
+  ],
+  "works": [
+    {
+      "key": "/works/OL27513W"
+    }
+  ],
+  "publishers": [
+    "Minotauro"
+  ],
+  "publish_date": "2001-05",
+  "number_of_pages": 559,
+  "covers": [
+    8474026,
+    8259343
+  ],
+  "isbn_10": [
+    "8445071408"
+  ],
+  "isbn_13": [
+    "9788445071403"
+  ]
+}
