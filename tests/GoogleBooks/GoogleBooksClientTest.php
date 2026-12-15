@@ -25,6 +25,13 @@ final class GoogleBooksClientTest extends TestCase
         );
     }
 
+    public function testFindDescriptionInARecordedResponse(): void
+    {
+        $description = $this->client()->findDescription('9788466363402');
+
+        self::assertStringStartsWith('Dune es la primera novela de la serie homónima «Dune» de Frank Herbert', $description);
+    }
+
     public function testTheRequestContainsTheIsbnAndTheKey(): void
     {
         $response = new MockResponse('{"totalItems": 0}');
@@ -49,14 +56,38 @@ final class GoogleBooksClientTest extends TestCase
         self::assertNull($client->findDescription('9788445071403'));
     }
 
+    public function testAVolumeWithoutIsbnIsIgnored(): void
+    {
+        // Google Books returned this volume, another book by the same author, for the ISBN of "Patria".
+        $client = $this->clientReturning([
+            'industryIdentifiers' => [['type' => 'OTHER', 'identifier' => 'UOM:39015066819130']],
+            'description' => 'Un sobrecogedor testimonio literario sobre el espinoso tema de la violencia etarra.',
+        ]);
+
+        self::assertNull($client->findDescription('9788483103456'));
+    }
+
     public function testAnIsbn10MatchesTheIsbn13(): void
     {
         $client = $this->clientReturning([
             'industryIdentifiers' => [['type' => 'ISBN_10', 'identifier' => '8445071408']],
+            'language' => 'es',
             'description' => 'Una descripción.',
         ]);
 
         self::assertSame('Una descripción.', $client->findDescription('9788445071403'));
+    }
+
+    public function testAVolumeInAnotherLanguageIsIgnored(): void
+    {
+        // Open Library marks this English edition of "Cien años de soledad" as an edition in Spanish.
+        $client = $this->clientReturning([
+            'industryIdentifiers' => [['type' => 'ISBN_13', 'identifier' => '9780141184999']],
+            'language' => 'en',
+            'description' => "Gabriel Garcia Marquez's great masterpiece is the story of seven generations of the Buendia family.",
+        ]);
+
+        self::assertNull($client->findDescription('9780141184999'));
     }
 
     public function testAVolumeWithoutDescription(): void

@@ -88,8 +88,9 @@ php bin/phpunit
 
 The tests make no request to Open Library or Google Books. `tests/MockResponseFactory.php` answers
 with the responses in `tests/fixtures/`. The Open Library responses were recorded from the real API.
-The Google Books responses were written by hand, following the documentation of the API. In the `test`
-environment, the tokens are signed with a shared secret (HS256), so the tests need no key pair.
+One Google Books response was recorded from the real API. The others were written by hand, following
+the documentation of the API. In the `test` environment, the tokens are signed with a shared secret
+(HS256), so the tests need no key pair.
 
 ## API
 
@@ -161,6 +162,10 @@ Spanish edition has a synopsis in Spanish. The import takes the synopsis from Go
    saved, because it can be another edition than the one the user chose.
 2. When Google Books has no description, or when it cannot be reached, the synopsis comes from Open
    Library. Google Books never makes an import fail.
+
+Google Books has no description for many Spanish editions, so many books keep the synopsis of Open
+Library. The import ignores a volume that Google Books does not mark as Spanish, and a volume whose
+ISBNs do not include the ISBN searched: for some ISBNs, Google Books returns another book.
 
 To update the synopsis of the books that are already saved, for example after you add the Google
 Books key:

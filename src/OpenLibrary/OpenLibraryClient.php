@@ -13,7 +13,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 final class OpenLibraryClient
 {
     private const SEARCH_FIELDS = 'key,title,author_name,cover_i,first_publish_year';
-    private const WORK_FIELDS = 'key,title,author_name,cover_i,first_publish_year,number_of_pages_median,publisher,editions.language,editions.isbn';
+    private const WORK_FIELDS = 'key,title,author_name,cover_i,first_publish_year,number_of_pages_median,publisher,editions,editions.language,editions.isbn';
     private const COVER_URL = 'https://covers.openlibrary.org/b/id/%d-L.jpg';
 
     public function __construct(

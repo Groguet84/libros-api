@@ -56,9 +56,17 @@ final class OpenLibraryMockResponseFactory
             return new MockResponse('{"error": "notfound"}', ['http_code' => 404]);
         }
 
-        return new MockResponse(
-            file_get_contents(__DIR__.'/../fixtures/openlibrary/'.self::FIXTURES[$request]),
-            ['response_headers' => ['content-type' => 'application/json']],
-        );
+        $body = file_get_contents(__DIR__.'/../fixtures/openlibrary/'.self::FIXTURES[$request]);
+
+        // Open Library returns the "editions" subfield only when "fields" contains "editions" itself.
+        if ('/search.json' === $path && !\in_array('editions', explode(',', $query['fields'] ?? ''), true)) {
+            $search = json_decode($body, true);
+            foreach ($search['docs'] as &$doc) {
+                unset($doc['editions']);
+            }
+            $body = json_encode($search);
+        }
+
+        return new MockResponse($body, ['response_headers' => ['content-type' => 'application/json']]);
     }
 }

@@ -30,7 +30,7 @@ final class GoogleBooksClient
 
     /**
      * Returns the description of the edition with this ISBN, as plain text.
-     * Returns null when Google Books has no description, and when no API key is configured.
+     * Returns null when Google Books has no description in Spanish, and when no API key is configured.
      *
      * @throws GoogleBooksUnavailableException
      */
@@ -56,7 +56,9 @@ final class GoogleBooksClient
 
         foreach ($data['items'] ?? [] as $item) {
             $volume = $item['volumeInfo'] ?? [];
-            if (!self::hasIsbn($volume, $isbn13) || !\is_string($volume['description'] ?? null)) {
+            // Open Library marks some editions in other languages as Spanish, and the synopsis of Open Library is better than
+            // a synopsis in English.
+            if (!self::hasIsbn($volume, $isbn13) || 'es' !== ($volume['language'] ?? null) || !\is_string($volume['description'] ?? null)) {
                 continue;
             }
 

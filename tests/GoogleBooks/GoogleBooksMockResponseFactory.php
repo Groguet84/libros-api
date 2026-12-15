@@ -7,13 +7,15 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
  * Replaces Google Books in the tests with the responses in tests/fixtures/googlebooks/.
- * These responses were written by hand, following https://developers.google.com/books/docs/v1/reference/volumes.
+ * isbn_9788466363402.json is a recorded response. isbn_9788445071403.json was written by hand, to test the HTML in a
+ * description: Google Books has no volume with this ISBN.
  * An ISBN with no fixture gets an empty result, as Google Books returns for an unknown ISBN.
  */
 final class GoogleBooksMockResponseFactory
 {
     private const FIXTURES = [
         '9788445071403' => 'isbn_9788445071403.json',
+        '9788466363402' => 'isbn_9788466363402.json',
     ];
 
     /** @var list<string> the ISBNs requested since the last reset() */
