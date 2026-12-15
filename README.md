@@ -47,6 +47,11 @@ This repository contains the API only. A Flutter app will use it.
    [Google Cloud console](https://console.cloud.google.com/), enable the Books API, then create an API
    key in *APIs & Services > Credentials*. The console shows the daily quota of the key.
 
+   The Flutter web app runs on another origin, so the API sends CORS headers
+   (`nelmio/cors-bundle`). By default, `.env` allows `localhost` and `127.0.0.1` on any port. In
+   production, set `CORS_ALLOW_ORIGIN` to a regular expression that matches the origin of the web
+   app, for example `CORS_ALLOW_ORIGIN='^https://libros\.example\.com$'`. The Android app does
+   not need CORS.
 
 3. Generate the key pair that signs the tokens. The command uses `JWT_PASSPHRASE` and writes the
    keys to `config/jwt/`, which git ignores:
@@ -260,5 +265,4 @@ validation errors. Clients must use the status code.
 
 - Refresh tokens, so that the app does not ask for the password every hour
   (for example with `gesdinet/jwt-refresh-token-bundle`).
-- CORS headers (`nelmio/cors-bundle`), if the Flutter app also runs in a browser.
 - A rate limit on `/api/login` (`login_throttling` in the firewall, with `symfony/rate-limiter`).

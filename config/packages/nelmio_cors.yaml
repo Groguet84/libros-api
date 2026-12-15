@@ -1,0 +1,12 @@
+# The Flutter web app calls the API from another origin. Set CORS_ALLOW_ORIGIN to a regex
+# that matches the origin of the web app in production, in .env.local or in the environment.
+nelmio_cors:
+    defaults:
+        origin_regex: true
+        allow_origin: ['%env(CORS_ALLOW_ORIGIN)%']
+        allow_methods: ['GET', 'OPTIONS', 'POST', 'PATCH', 'DELETE']
+        allow_headers: ['Content-Type', 'Authorization']
+        expose_headers: ['Location']
+        max_age: 3600
+    paths:
+        '^/api/': null
